@@ -14,6 +14,10 @@ main{max-width:760px;margin:auto;padding:8px 16px 30px}.view{display:none}.view.
 .progress{height:9px;border-radius:99px;background:#284436;overflow:hidden}.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6fdc55,#c2f68b)}
 .glass{background:linear-gradient(135deg,rgba(28,66,47,.82),rgba(7,29,19,.88));border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 35px #0003;backdrop-filter:blur(14px)}
 .habit-list{display:grid;gap:9px}.habit{display:flex;align-items:center;gap:12px;padding:12px 13px}.habit .emoji{font-size:24px;width:34px;text-align:center}.habit-info{flex:1;min-width:0}.habit-info b{display:block;font-size:14px}.habit-info small{color:var(--muted)}.check{width:30px;height:30px;border-radius:50%;border:1.5px solid #789282;background:#142b1e;color:#06170f;font-size:17px;font-weight:900}.check.done{background:linear-gradient(135deg,#a4f36a,#5bcf42);border-color:#b9fa91;box-shadow:0 0 14px #83e85b66}.check{position:relative;z-index:2;touch-action:manipulation;cursor:pointer;flex:0 0 30px;pointer-events:auto}.app-tree-card{padding:13px;margin:10px 0;display:grid;grid-template-columns:34% 1fr;gap:12px;align-items:center}.app-tree-art{height:142px;display:flex;align-items:center;justify-content:center}.app-tree-art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 8px 15px #0008)}.app-tree-info h3{margin:0 0 4px}.app-tree-info small{color:var(--muted)}.app-log{display:flex;gap:7px;margin-top:9px}.app-log input{min-width:0;width:88px;padding:8px}.app-log button{white-space:nowrap}.app-status{font-size:11px;color:#c5edb8;margin-top:7px}
+.app-edit{display:none;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(3,18,11,.42)}
+.app-edit.open{display:block}.app-edit label{display:block;color:var(--muted);font-size:12px;margin:7px 0 5px}
+.app-edit .field{margin-bottom:5px}.app-edit-actions{display:flex;gap:8px}.app-edit-actions button{flex:1}
+
 button{cursor:pointer;font:inherit}.primary{width:100%;border:0;border-radius:17px;padding:15px;background:linear-gradient(90deg,#9bf15f,#59d83e);color:#08200f;font-weight:800;margin-top:14px;box-shadow:0 6px 24px #5fe64b33}
 .plant-grid{display:grid;grid-template-columns:1fr;gap:12px}.plant-card{padding:12px;display:grid;grid-template-columns:42% 1fr;gap:10px;align-items:center;min-height:185px;overflow:hidden}.plant-art{height:155px;display:flex;align-items:center;justify-content:center}.plant-art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 8px 16px #0008)}.plant-info h3{margin:0 0 4px;font-size:18px}.plant-info .muted{font-size:13px}.stage{display:inline-block;border:1px solid #5b9669;border-radius:30px;padding:5px 10px;color:#b9e8ad;font-size:11px;margin-top:9px}.pct{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:9px 0 6px}
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);padding:10px 5px calc(10px + env(safe-area-inset-bottom));background:rgba(4,22,14,.94);border-top:1px solid var(--line);backdrop-filter:blur(20px)}.tab{border:0;background:none;color:#91aa9a;font-size:10px;padding:5px 1px}.tab .ico{display:block;font-size:21px;margin-bottom:3px}.tab.active{color:#c6f58a}
@@ -132,7 +136,7 @@ document.getElementById('apps').innerHTML=data.apps.map((a,i)=>{
   const growth=Math.max(8,Math.min(100,8+noUseDays*18+(used>0&&!over?5:0)-(over?Math.min(30,Math.ceil((used-limit)/5)*3):0)));
   const level=stage(growth);
   const status=used===0?'Сегодня не заходил — дерево растёт 🌱':over?'Лимит превышен — дереву нужен отдых':'В пределах лимита — дерево сохраняет здоровье';
-  return `<article class="app-tree-card glass"><div class="app-tree-art"><img src="${plantImg(a.plant,growth)}" alt="Дерево приложения ${esc(a.name)}"></div><div class="app-tree-info"><h3>${esc(a.name)}</h3><small>Лимит: ${limit} мин в день</small><div class="pct"><span>Рост дерева</span><b>${growth}%</b></div><div class="progress"><i style="width:${growth}%"></i></div><span class="stage">${species[a.plant].stages[level]}</span><div class="app-status">${status}</div><div class="app-log"><input class="field" id="app-used-${i}" type="number" min="0" step="1" value="${used}" aria-label="Минуты в ${esc(a.name)}"><button type="button" class="smallbtn" data-save-app="${i}">Сохранить</button></div><small>Введи 0, если сегодня не открывал приложение.</small></div></article>`;
+  return `<article class="app-tree-card glass"><div class="app-tree-art"><img src="${plantImg(a.plant,growth)}" alt="Дерево приложения ${esc(a.name)}"></div><div class="app-tree-info"><h3>${esc(a.name)}</h3><small>Лимит: ${limit} мин в день</small><div class="pct"><span>Рост дерева</span><b>${growth}%</b></div><div class="progress"><i style="width:${growth}%"></i></div><span class="stage">${species[a.plant].stages[level]}</span><div class="app-status">${status}</div><div class="app-log"><input class="field" id="app-used-${i}" type="number" min="0" step="1" value="${used}" aria-label="Минуты в ${esc(a.name)}"><button type="button" class="smallbtn" data-save-app="${i}">Сохранить</button></div><small>Введи 0, если сегодня не открывал приложение.</small><button type="button" class="smallbtn" data-edit-app="${i}" style="margin-top:9px;width:100%">✎ Изменить приложение и лимит</button><div class="app-edit" id="app-edit-${i}"><label>Название приложения</label><input class="field" id="app-name-edit-${i}" value="${esc(a.name)}" maxlength="40"><label>Лимит в день</label><select class="field" id="app-limit-preset-${i}"><option value="15" ${limit===15?'selected':''}>15 минут</option><option value="30" ${limit===30?'selected':''}>30 минут</option><option value="45" ${limit===45?'selected':''}>45 минут</option><option value="60" ${limit===60?'selected':''}>1 час</option><option value="90" ${limit===90?'selected':''}>1 час 30 минут</option><option value="120" ${limit===120?'selected':''}>2 часа</option><option value="custom" ${![15,30,45,60,90,120].includes(limit)?'selected':''}>Другое время</option></select><label>Или укажи своё время в минутах</label><input class="field" id="app-limit-custom-${i}" type="number" min="1" max="1440" placeholder="Например, 40" value="${![15,30,45,60,90,120].includes(limit)?limit:''}"><div class="app-edit-actions"><button type="button" class="smallbtn" data-cancel-edit="${i}">Отмена</button><button type="button" class="smallbtn" data-update-app="${i}">Сохранить</button></div></div></div></article>`;
 }).join('') || '<div class="empty">Добавь приложение, от которого хочешь освободить время.</div>';
 }
 function addHabit(){let name=document.getElementById('habitName').value.trim();if(!name)return;data.habits.push({id:Date.now(),name,plant:document.getElementById('habitPlant').value,minutes:Math.max(1,+document.getElementById('habitMinutes').value||15)});document.getElementById('habitName').value='';save()}
@@ -153,9 +157,30 @@ document.addEventListener('click',function(event){
   const habitButton=event.target.closest('[data-toggle-habit]');
   if(habitButton){event.preventDefault();toggle(Number(habitButton.dataset.toggleHabit));return;}
   const appButton=event.target.closest('[data-save-app]');
-  if(appButton){event.preventDefault();const i=Number(appButton.dataset.saveApp);const field=document.getElementById('app-used-'+i);if(field)setUsed(i,field.value);}
+  if(appButton){event.preventDefault();const i=Number(appButton.dataset.saveApp);const field=document.getElementById('app-used-'+i);if(field)setUsed(i,field.value);return;}
+  const editButton=event.target.closest('[data-edit-app]');
+  if(editButton){event.preventDefault();const panel=document.getElementById('app-edit-'+editButton.dataset.editApp);if(panel)panel.classList.toggle('open');return;}
+  const cancelButton=event.target.closest('[data-cancel-edit]');
+  if(cancelButton){event.preventDefault();const panel=document.getElementById('app-edit-'+cancelButton.dataset.cancelEdit);if(panel)panel.classList.remove('open');return;}
+  const updateButton=event.target.closest('[data-update-app]');
+  if(updateButton){
+    event.preventDefault();
+    const i=Number(updateButton.dataset.updateApp), app=data.apps[i];
+    if(!app)return;
+    const nameField=document.getElementById('app-name-edit-'+i);
+    const preset=document.getElementById('app-limit-preset-'+i);
+    const custom=document.getElementById('app-limit-custom-'+i);
+    const customValue=Number(custom&&custom.value);
+    const limit=preset&&preset.value==='custom'?customValue:Number(preset&&preset.value);
+    const name=(nameField&&nameField.value.trim())||'';
+    if(!name){alert('Введи название приложения.');return;}
+    if(!Number.isFinite(limit)||limit<1||limit>1440){alert('Укажи лимит от 1 до 1440 минут.');return;}
+    app.name=name;app.limit=Math.floor(limit);
+    save();
+    return;
+  }
 });
 window.addEventListener('error',function(e){const n=document.getElementById('today');if(n)n.textContent='Ошибка приложения: обнови страницу или сообщи об ошибке';});
 document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});render();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=9',{updateViaCache:'none'}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=10',{updateViaCache:'none'}));
 </script></body></html>

@@ -94,6 +94,16 @@ function loadData(){
   }catch(e){return initial}
 }
 let data=loadData();
+if(!Array.isArray(data.habits) || data.habits.length===0){
+  data.habits=initial.habits.map(h=>({...h}));
+}
+data.checks=(data.checks && typeof data.checks==='object')?data.checks:{};
+data.habits=data.habits.map((h,i)=>({
+  id:h.id ?? (Date.now()+i),
+  name:String(h.name || h.title || 'Новая привычка'),
+  plant:species[h.plant] ? h.plant : (['birch','olive','oak','lavender'][i%4]),
+  minutes:Math.max(1,Number(h.minutes)||15)
+}));
 data.apps=(data.apps||[]).map((a,i)=>({...a,plant:a.plant||(['birch','oak','olive','lavender'][i%4]),logs:a.logs||{},limit:a.limit||30}));
 function save(){localStorage.setItem('grow-data-v4',JSON.stringify(data));render()}
 function day(){return new Date().toISOString().slice(0,10)}
@@ -103,24 +113,39 @@ function stage(p){return p<25?0:p<50?1:p<80?2:3}
 function plantImg(key,p){return `${key}-${stage(p)+1}.webp`}
 function toggle(id){data.checks[day()]??={};data.checks[day()][id]=!data.checks[day()][id];save()}
 function habitHTML(h){let done=checked(h.id);return `<div class="habit glass"><span class="emoji">${({birch:'🙏',olive:'📖',oak:'🏋️',lavender:'📚'})[h.plant]||'🌱'}</span><div class="habit-info"><b>${esc(h.name)}</b><small>${h.minutes} минут · ${(species[h.plant]||species.birch).name}</small></div><button type="button" class="check ${done?'done':''}" data-toggle-habit="${h.id}" aria-label="Отметить ${esc(h.name)}">${done?'✓':''}</button></div>`}
-function render(){let todayDone=data.habits.filter(h=>checked(h.id)).length;document.getElementById('homeHabits').innerHTML=data.habits.map(habitHTML).join('')||'<div class="empty">Добавь первую привычку 🌱</div>';document.getElementById('allHabits').innerHTML=data.habits.map(h=>`<div class="habit glass"><span class="emoji">🌱</span><div class="habit-info"><b>${esc(h.name)}</b><small>${h.minutes} минут · ${species[h.plant].name}</small></div><button type="button" class="check ${checked(h.id)?'done':''}" data-toggle-habit="${h.id}">${checked(h.id)?'✓':''}</button></div>`).join('');
+function render(){let todayDone=data.habits.filter(h=>checked(h.id)).length;document.getElementById('homeHabits').innerHTML=data.habits.map(habitHTML).join('')||'<div class="empty">Добавь первую привычку 🌱</div>';document.getElementById('allHabits').innerHTML=data.habits.map(h=>`<div class="habit glass"><span class="emoji">🌱</span><div class="habit-info"><b>${esc(h.name)}</b><small>${h.minutes} минут · ${(species[h.plant]||species.birch).name}</small></div><button type="button" class="check ${checked(h.id)?'done':''}" data-toggle-habit="${h.id}">${checked(h.id)?'✓':''}</button></div>`).join('');
 document.getElementById('todayCount').textContent=`${todayDone} из ${data.habits.length}`;document.getElementById('doneCount').textContent=`${todayDone}/${data.habits.length}`;document.getElementById('gardenLevel').textContent=Math.max(1,Math.floor(data.habits.reduce((n,h)=>n+plantProgress(h.plant),0)/100));document.getElementById('heroPlant').src=plantImg('oak',Math.max(...Object.keys(species).map(k=>plantProgress(k))));
 document.getElementById('plants').innerHTML=Object.keys(species).map(k=>{let p=plantProgress(k),s=species[k];return `<article class="plant-card glass"><div class="plant-art"><img src="${plantImg(k,p)}" alt="${s.name}"></div><div class="plant-info"><h3>${s.name}</h3><div class="muted">${s.desc}</div><div class="pct"><span>Рост</span><b>${p}%</b></div><div class="progress"><i style="width:${p}%"></i></div><span class="stage">${s.stages[stage(p)]}</span></div></article>`}).join('');
 let total=Object.values(data.checks).reduce((n,x)=>n+Object.values(x).filter(Boolean).length,0);document.getElementById('statDone').textContent=total;document.getElementById('statPlants').textContent=Object.keys(species).length;document.getElementById('statPercent').textContent=(data.habits.length?Math.round(todayDone/data.habits.length*100):0)+'%';document.getElementById('statBars').innerHTML=Array.from({length:7},(_,i)=>`<div style="flex:1;text-align:center"><div style="height:${20+((total+i*7)%100)}px;background:linear-gradient(#a6f36d,#329b46);border-radius:8px 8px 3px 3px"></div><small style="color:#a9c1b0">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</small></div>`).join('');
 document.getElementById('apps').innerHTML=data.apps.map((a,i)=>{
   const used=Number((a.logs||{})[day()] ?? a.used ?? 0);
   const limit=Math.max(1,Number(a.limit)||30);
-  const noUseDays=Object.keys(a.logs||{}).filter(d=>Number(a.logs[d])===0).length;
+  let noUseDays=0;
+  const logs=a.logs||{};
+  for(let offset=0;offset<365;offset++){
+    const date=new Date();date.setDate(date.getDate()-offset);
+    const key=date.toISOString().slice(0,10);
+    if(Object.prototype.hasOwnProperty.call(logs,key) && Number(logs[key])===0) noUseDays++;
+    else break;
+  }
   const over=used>limit;
   const growth=Math.max(8,Math.min(100,8+noUseDays*18+(used>0&&!over?5:0)-(over?Math.min(30,Math.ceil((used-limit)/5)*3):0)));
   const level=stage(growth);
   const status=used===0?'Сегодня не заходил — дерево растёт 🌱':over?'Лимит превышен — дереву нужен отдых':'В пределах лимита — дерево сохраняет здоровье';
-  return `<article class="app-tree-card glass"><div class="app-tree-art"><img src="${plantImg(a.plant,growth)}" alt="Дерево приложения ${esc(a.name)}"></div><div class="app-tree-info"><h3>${esc(a.name)}</h3><small>Лимит: ${limit} мин в день</small><div class="pct"><span>Рост дерева</span><b>${growth}%</b></div><div class="progress"><i style="width:${growth}%"></i></div><span class="stage">${species[a.plant].stages[level]}</span><div class="app-status">${status}</div><div class="app-log"><input class="field" id="app-used-${i}" type="number" min="0" step="1" value="${used}" aria-label="Минуты в ${esc(a.name)}"><button type="button" class="smallbtn" data-save-app="${i}">Сохранить</button></div></div></article>`;
-}).join('') || '<div class="empty">Добавь приложение, от которого хочешь освободить время.</div>'
+  return `<article class="app-tree-card glass"><div class="app-tree-art"><img src="${plantImg(a.plant,growth)}" alt="Дерево приложения ${esc(a.name)}"></div><div class="app-tree-info"><h3>${esc(a.name)}</h3><small>Лимит: ${limit} мин в день</small><div class="pct"><span>Рост дерева</span><b>${growth}%</b></div><div class="progress"><i style="width:${growth}%"></i></div><span class="stage">${species[a.plant].stages[level]}</span><div class="app-status">${status}</div><div class="app-log"><input class="field" id="app-used-${i}" type="number" min="0" step="1" value="${used}" aria-label="Минуты в ${esc(a.name)}"><button type="button" class="smallbtn" data-save-app="${i}">Сохранить</button></div><small>Введи 0, если сегодня не открывал приложение.</small></div></article>`;
+}).join('') || '<div class="empty">Добавь приложение, от которого хочешь освободить время.</div>';
+}
 function addHabit(){let name=document.getElementById('habitName').value.trim();if(!name)return;data.habits.push({id:Date.now(),name,plant:document.getElementById('habitPlant').value,minutes:Math.max(1,+document.getElementById('habitMinutes').value||15)});document.getElementById('habitName').value='';save()}
 function addApp(){let name=document.getElementById('appName').value.trim();if(!name)return;data.apps.push({name,limit:Math.max(1,+document.getElementById('appLimit').value||30),plant:['birch','oak','olive','lavender'][data.apps.length%4],logs:{}});document.getElementById('appName').value='';save()}
 function setUsed(i,v){data.apps[i].logs??={};data.apps[i].logs[day()]=Math.max(0,Math.floor(+v||0));data.apps[i].used=data.apps[i].logs[day()];save()}
-function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='settings')document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));window.scrollTo(0,0)}
+function show(id){
+  const target=document.getElementById(id);
+  if(!target || !target.classList.contains('view')) return;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x===target));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
+  if(id==='settings')document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  window.scrollTo(0,0);
+}
 function backup(){let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='grow-backup-'+day()+'.json';a.click();URL.revokeObjectURL(a.href)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!Array.isArray(v.habits)||!v.checks)throw 0;data=v;save();alert('Резервная копия восстановлена')}catch(_){alert('Не удалось прочитать эту копию')}};r.readAsText(f)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -130,6 +155,7 @@ document.addEventListener('click',function(event){
   const appButton=event.target.closest('[data-save-app]');
   if(appButton){event.preventDefault();const i=Number(appButton.dataset.saveApp);const field=document.getElementById('app-used-'+i);if(field)setUsed(i,field.value);}
 });
+window.addEventListener('error',function(e){const n=document.getElementById('today');if(n)n.textContent='Ошибка приложения: обнови страницу или сообщи об ошибке';});
 document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});render();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=7',{updateViaCache:'none'}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=9',{updateViaCache:'none'}));
 </script></body></html>

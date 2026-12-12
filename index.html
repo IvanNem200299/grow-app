@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#06170f;--panel:rgba(13,42,29,.78);--line:rgba(175,226,187,.18);--text:#f0f7ef;--muted:#a9c1b0;--lime:#8bea59;--lime2:#b8f58a;--gold:#e4c879}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1d4932 0,#0a2418 44%,#04120c 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding-bottom:100px}
-body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,15,9,.22),rgba(2,15,9,.82)),url('assets/forest-texture.jpg') center/cover;opacity:.16;filter:blur(2px);pointer-events:none;z-index:-1}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,15,9,.22),rgba(2,15,9,.82)),url('forest-texture.jpg') center/cover;opacity:.16;filter:blur(2px);pointer-events:none;z-index:-1}
 header{padding:24px 20px 10px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:7px;font-size:26px}.brand span{color:#a7e58d}.tag{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:3px}.gear{border:1px solid var(--line);background:var(--panel);color:white;border-radius:18px;padding:12px;font-size:20px}
 main{max-width:760px;margin:auto;padding:8px 16px 30px}.view{display:none}.view.active{display:block}.eyebrow{color:#a8c6b1;font-size:12px;letter-spacing:2px;text-transform:uppercase}.hero{border:1px solid var(--line);border-radius:26px;overflow:hidden;background:linear-gradient(120deg,rgba(18,60,38,.78),rgba(5,25,16,.88));padding:16px;margin:12px 0 18px;position:relative}.hero-tree{height:225px;display:flex;align-items:center;justify-content:center;position:relative}.hero-tree img{height:100%;width:100%;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 10px 24px #0009)}h1{font-size:29px;line-height:1.12;margin:18px 0 8px}h2{font-size:22px;margin:16px 0 12px}.muted{color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:15px;padding:11px 8px;text-align:center}.metric strong{display:block;font-size:20px}.metric small{color:var(--muted);font-size:11px}
 .progress{height:9px;border-radius:99px;background:#284436;overflow:hidden}.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6fdc55,#c2f68b)}
@@ -26,7 +26,7 @@ button{cursor:pointer;font:inherit}.primary{width:100%;border:0;border-radius:17
 <section id="home" class="view active">
 <div class="eyebrow" id="today"></div><h1>Твой сад растёт<br>вместе с тобой</h1>
 <div class="hero glass"><div class="sectionhead"><div><div class="eyebrow">ТВОЙ САД СЕГОДНЯ</div><h2 style="margin:8px 0 0">Каждый шаг имеет значение</h2></div><span style="font-size:27px">🌱</span></div>
-<div class="hero-tree"><img id="heroPlant" src="assets/oak-3.webp" alt="Дерево сада"></div>
+<div class="hero-tree"><img id="heroPlant" src="oak-3.webp" alt="Дерево сада"></div>
 <div class="metrics"><div class="metric"><strong id="gardenLevel">1</strong><small>уровень сада</small></div><div class="metric"><strong id="doneCount">0/0</strong><small>сегодня</small></div><div class="metric"><strong id="streak">0 🔥</strong><small>серия дней</small></div></div>
 </div>
 <div class="sectionhead"><h2>Привычки на сегодня</h2><span class="muted" id="todayCount">0 из 0</span></div>
@@ -100,7 +100,7 @@ function day(){return new Date().toISOString().slice(0,10)}
 function checked(id){return !!(data.checks[day()]||{})[id]}
 function plantProgress(key){let ids=data.habits.filter(h=>h.plant===key).map(h=>h.id);let total=ids.length?ids.reduce((n,id)=>n+Object.keys(data.checks).filter(d=>data.checks[d][id]).length,0):0;return Math.min(100,Math.round(total===0?8:Math.min(100,12+total*14)))}
 function stage(p){return p<25?0:p<50?1:p<80?2:3}
-function plantImg(key,p){return `assets/${key}-${stage(p)+1}.webp`}
+function plantImg(key,p){return `${key}-${stage(p)+1}.webp`}
 function toggle(id){data.checks[day()]??={};data.checks[day()][id]=!data.checks[day()][id];save()}
 function habitHTML(h){let done=checked(h.id);return `<div class="habit glass"><span class="emoji">${({birch:'🙏',olive:'📖',oak:'🏋️',lavender:'📚'})[h.plant]}</span><div class="habit-info"><b>${esc(h.name)}</b><small>${h.minutes} минут · ${species[h.plant].name}</small></div><button class="check ${done?'done':''}" onclick="toggle(${h.id})" aria-label="Отметить ${esc(h.name)}">${done?'✓':''}</button></div>`}
 function render(){let todayDone=data.habits.filter(h=>checked(h.id)).length;document.getElementById('homeHabits').innerHTML=data.habits.map(habitHTML).join('')||'<div class="empty">Добавь первую привычку 🌱</div>';document.getElementById('allHabits').innerHTML=data.habits.map(h=>`<div class="habit glass"><span class="emoji">🌱</span><div class="habit-info"><b>${esc(h.name)}</b><small>${h.minutes} минут · ${species[h.plant].name}</small></div><button class="check ${checked(h.id)?'done':''}" onclick="toggle(${h.id})">${checked(h.id)?'✓':''}</button></div>`).join('');
